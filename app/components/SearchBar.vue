@@ -1,13 +1,12 @@
 <template>
-  <div class="relative w-full max-w-2xl mx-auto" ref="searchContainer">
-    <div class="relative group">
+  <div class="relative w-full" ref="searchContainer">
+    <div class="relative">
       <!-- Search icon -->
-      <div class="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-200"
-           :class="isFocused ? 'text-accent' : 'text-text-muted'">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
+      <div
+        class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-150"
+        :class="isFocused ? 'text-text-primary' : 'text-text-muted'"
+      >
+        <Search :size="16" :stroke-width="1.5" />
       </div>
 
       <!-- Input -->
@@ -17,47 +16,60 @@
         v-model="searchQuery"
         @focus="isFocused = true"
         @blur="handleBlur"
+        @keydown.esc="handleEscape"
         type="text"
-        placeholder="Search for a Chinese song..."
+        placeholder="Search songs or artists"
         autocomplete="off"
-        class="w-full pl-12 pr-12 py-4 rounded-xl
-               bg-bg-secondary border border-border
-               text-text-primary placeholder-text-muted
-               text-base font-medium
-               outline-none
-               transition-all duration-300 ease-out
-               focus:border-accent focus:shadow-[0_0_0_3px_var(--color-accent-glow)]
-               hover:border-border/80"
+        class="w-full h-12 pl-11 pr-12 rounded-[10px]
+               bg-bg-surface border border-border
+               text-text-primary placeholder:text-text-muted
+               text-[15px] font-normal
+               transition-colors duration-150
+               hover:border-border-strong
+               focus:outline-none focus:border-accent/70 focus-visible:ring-2 focus-visible:ring-accent/25"
       />
 
-      <!-- Clear button -->
-      <button
-        v-if="searchQuery.length > 0"
-        @click="clearSearch"
-        class="absolute right-4 top-1/2 -translate-y-1/2
-               p-1 rounded-md
-               text-text-muted hover:text-text-primary
-               hover:bg-bg-hover
-               transition-all duration-200
-               cursor-pointer"
-        aria-label="Clear search"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"/>
-          <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
+      <!-- Right adornment (non-overlapping single slot) -->
+      <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
+        <!-- Loading spinner -->
+        <div
+          v-if="isLoading"
+          class="w-4 h-4 border-[1.5px] border-text-muted/30 border-t-text-primary rounded-full animate-spin"
+          aria-label="Searching"
+        />
 
-      <!-- Loading spinner -->
-      <div v-if="isLoading" class="absolute right-4 top-1/2 -translate-y-1/2">
-        <div class="w-5 h-5 border-2 border-accent/30 border-t-accent rounded-full animate-spin"></div>
+        <!-- Clear button -->
+        <button
+          v-else-if="searchQuery.length > 0"
+          type="button"
+          @click="clearSearch"
+          class="w-7 h-7 rounded-md flex items-center justify-center
+                 text-text-muted hover:text-text-primary hover:bg-bg-hover
+                 transition-colors duration-150
+                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          aria-label="Clear search"
+        >
+          <X :size="16" :stroke-width="1.5" />
+        </button>
+
+        <!-- Shortcut keycap -->
+        <kbd
+          v-else
+          class="hidden sm:inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-[4px]
+                 bg-bg-raised border border-border font-mono text-[11px] text-text-muted select-none"
+          aria-hidden="true"
+        >
+          /
+        </kbd>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import { Search, X } from 'lucide-vue-next'
+
+defineProps<{
   isLoading?: boolean
 }>()
 
@@ -72,9 +84,15 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const searchContainer = ref<HTMLElement | null>(null)
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
+let skipNextDebounce = false
 
 watch(searchQuery, (newVal) => {
   if (debounceTimer) clearTimeout(debounceTimer)
+
+  if (skipNextDebounce) {
+    skipNextDebounce = false
+    return
+  }
 
   if (newVal.trim().length === 0) {
     emit('clear')
@@ -86,10 +104,29 @@ watch(searchQuery, (newVal) => {
   }, 400)
 })
 
+function setQuery(query: string) {
+  const trimmed = query.trim()
+  if (!trimmed) return
+  if (debounceTimer) clearTimeout(debounceTimer)
+  skipNextDebounce = true
+  searchQuery.value = trimmed
+  emit('search', trimmed)
+  inputRef.value?.focus()
+}
+
 function clearSearch() {
+  if (debounceTimer) clearTimeout(debounceTimer)
   searchQuery.value = ''
   emit('clear')
   inputRef.value?.focus()
+}
+
+function handleEscape() {
+  if (searchQuery.value.length > 0) {
+    clearSearch()
+  } else {
+    inputRef.value?.blur()
+  }
 }
 
 function handleBlur() {
@@ -99,7 +136,30 @@ function handleBlur() {
   }, 200)
 }
 
+function handleGlobalKeydown(e: KeyboardEvent) {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+  const target = e.target as HTMLElement | null
+  if (
+    target &&
+    (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' ||
+      target.isContentEditable)
+  ) {
+    return
+  }
+  e.preventDefault()
+  inputRef.value?.focus()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleGlobalKeydown)
+})
+
 onUnmounted(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown)
   if (debounceTimer) clearTimeout(debounceTimer)
 })
+
+defineExpose({ setQuery })
 </script>

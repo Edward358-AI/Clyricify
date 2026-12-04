@@ -1,297 +1,280 @@
 <template>
-  <div class="min-h-dvh bg-bg-primary relative overflow-clip flex">
-    <!-- Subtle background gradient orbs -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-      <div class="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-accent/[0.03] blur-[100px]"></div>
-      <div class="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-accent/[0.02] blur-[120px]"></div>
-    </div>
+  <div class="min-h-dvh bg-bg-primary text-text-primary flex">
+    <!-- Page column: shrinks when the playlists sidebar is open on desktop -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-dvh">
+      <!-- Header -->
+      <header class="w-full border-b border-border">
+        <div class="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between">
+          <!-- Brand mark -->
+          <button
+            type="button"
+            @click="clearSelection"
+            class="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            aria-label="Clyricify home"
+          >
+            <div class="w-7 h-7 rounded-[6px] bg-accent-seal flex items-center justify-center shrink-0">
+              <span class="text-text-primary font-medium text-[15px] leading-none" style="font-family: var(--font-chinese);">词</span>
+            </div>
+            <span class="text-base font-medium text-text-primary">Clyricify</span>
+          </button>
 
-    <!-- Page column: shrinks when the playlists sidebar is open -->
-    <div class="flex-1 min-w-0">
-    <!-- Header -->
-    <header class="w-full border-b border-border-subtle">
-      <div class="max-w-3xl mx-auto px-6 py-5 flex items-center justify-between">
-        <!-- Logo -->
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
-            <span class="text-accent font-bold text-base leading-none" style="font-family: var(--font-chinese);">词</span>
+          <!-- Right side controls -->
+          <div class="flex items-center gap-2">
+            <!-- Character toggle (only visible when lyrics are loaded) -->
+            <CharacterToggle
+              v-if="lyrics.length > 0 && hasChinese"
+              v-model:isTraditional="isTraditional"
+            />
+
+            <!-- Account dropdown -->
+            <div class="relative">
+              <button
+                type="button"
+                @click="showAccountDropdown = !showAccountDropdown"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                title="Account"
+                aria-label="Account"
+              >
+                <User :size="16" :stroke-width="1.5" />
+              </button>
+
+              <!-- Overlay to close dropdown when clicking outside -->
+              <div v-if="showAccountDropdown" class="fixed inset-0 z-40" @click="showAccountDropdown = false"></div>
+
+              <!-- Dropdown menu -->
+              <Transition
+                enter-active-class="transition duration-150 ease-[var(--ease-out-expo)]"
+                enter-from-class="transform scale-95 opacity-0"
+                enter-to-class="transform scale-100 opacity-100"
+                leave-active-class="transition duration-100 ease-in"
+                leave-from-class="transform scale-100 opacity-100"
+                leave-to-class="transform scale-95 opacity-0"
+              >
+                <div
+                  v-if="showAccountDropdown"
+                  class="absolute right-0 mt-2 w-48 bg-bg-surface border border-border rounded-xl z-50 overflow-hidden"
+                >
+                  <template v-if="currentUser">
+                    <div class="px-3 py-2.5 border-b border-border">
+                      <p class="text-sm font-medium text-text-primary truncate">{{ currentUser.username }}</p>
+                    </div>
+                    <div class="p-1">
+                      <button
+                        type="button"
+                        @click="showPlaylists = true; showAccountDropdown = false"
+                        class="w-full flex items-center gap-2.5 text-left px-2.5 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-bg-raised rounded-lg transition-colors duration-150"
+                      >
+                        <ListMusic :size="16" :stroke-width="1.5" class="text-text-muted shrink-0" />
+                        <span>Playlists</span>
+                      </button>
+                    </div>
+                    <div class="p-1 border-t border-border">
+                      <button
+                        type="button"
+                        @click="logout(); showAccountDropdown = false"
+                        class="w-full flex items-center gap-2.5 text-left px-2.5 py-2 text-sm text-negative hover:bg-negative/10 rounded-lg transition-colors duration-150"
+                      >
+                        <LogOut :size="16" :stroke-width="1.5" class="shrink-0" />
+                        <span>Log out</span>
+                      </button>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <div class="p-1">
+                      <button
+                        type="button"
+                        @click="showAuthModal = true; showAccountDropdown = false"
+                        class="w-full flex items-center gap-2.5 text-left px-2.5 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-bg-raised rounded-lg transition-colors duration-150"
+                      >
+                        <User :size="16" :stroke-width="1.5" class="text-text-muted shrink-0" />
+                        <span>Log in or sign up</span>
+                      </button>
+                    </div>
+                  </template>
+                </div>
+              </Transition>
+            </div>
+
+            <!-- GitHub link -->
+            <a
+              href="https://github.com/Edward358-AI/Clyricify"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              aria-label="GitHub repository"
+            >
+              <Github :size="16" :stroke-width="1.5" />
+            </a>
+
+            <!-- About button -->
+            <button
+              type="button"
+              @click="showAbout = true"
+              class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              aria-label="About Clyricify"
+            >
+              <Info :size="16" :stroke-width="1.5" />
+            </button>
           </div>
-          <h1 class="text-base sm:text-lg font-bold text-text-primary tracking-tight">
-            Clyricify
-          </h1>
         </div>
+      </header>
 
-        <!-- Right side controls -->
-        <div class="flex items-center gap-3">
-          <!-- Character toggle (only visible when lyrics are loaded) -->
-          <CharacterToggle
-            v-if="lyrics.length > 0 && hasChinese"
-            v-model:isTraditional="isTraditional"
+      <!-- Main content -->
+      <main class="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+        <!-- Search section -->
+        <div class="mb-6">
+          <SearchBar
+            ref="searchBarRef"
+            :is-loading="isSearching"
+            @search="handleSearch"
+            @clear="handleClearSearch"
           />
 
-          <!-- Account Dropdown -->
-          <div class="relative">
-            <!-- Account Icon Button -->
-            <button
-              @click="showAccountDropdown = !showAccountDropdown"
-              class="p-2 rounded-lg text-text-muted hover:text-text-primary hover:bg-bg-hover transition-all duration-200"
-              title="Account"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
-              </svg>
-            </button>
+          <SearchResults
+            v-if="searchResults.length > 0"
+            :results="searchResults"
+            @select="s => handleSelectSong(s, 'search')"
+            @addToPlaylist="handleAddToPlaylist"
+          />
+        </div>
 
-            <!-- Overlay to close dropdown when clicking outside -->
-            <div v-if="showAccountDropdown" class="fixed inset-0 z-40" @click="showAccountDropdown = false"></div>
+        <!-- Selected song info bar -->
+        <div v-if="selectedSong" class="animate-fade-in mb-6">
+          <div class="bg-bg-surface border border-border rounded-xl overflow-hidden">
+            <!-- Main song row -->
+            <div class="px-4 py-4 flex items-center gap-4">
+              <!-- Album art -->
+              <div class="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-bg-raised border border-border flex items-center justify-center">
+                <img
+                  v-if="selectedSong.coverUrl"
+                  :src="selectedSong.coverUrl + (selectedSong.source === 'netease' ? '?param=112y112' : '')"
+                  :alt="selectedSong.album || selectedSong.name"
+                  class="w-full h-full object-cover"
+                />
+                <Music v-else :size="18" :stroke-width="1.5" class="text-text-muted" />
+              </div>
 
-            <!-- Dropdown Menu -->
-            <Transition
-              enter-active-class="transition duration-100 ease-out"
-              enter-from-class="transform scale-95 opacity-0"
-              enter-to-class="transform scale-100 opacity-100"
-              leave-active-class="transition duration-75 ease-in"
-              leave-from-class="transform scale-100 opacity-100"
-              leave-to-class="transform scale-95 opacity-0"
-            >
-              <div v-if="showAccountDropdown" class="absolute right-0 mt-2 w-48 bg-bg-surface border border-border-subtle rounded-xl shadow-xl z-50 overflow-hidden">
-                <template v-if="currentUser">
-                  <div class="px-4 py-3 border-b border-border-subtle">
-                    <p class="text-sm font-medium text-text-primary truncate">{{ currentUser.username }}</p>
+              <!-- Song info -->
+              <div class="flex-1 min-w-0">
+                <p class="text-base font-medium text-text-primary truncate">{{ selectedSong.name }}</p>
+                <p class="text-sm text-text-secondary truncate mt-0.5">{{ selectedSong.artist }}</p>
+              </div>
+
+              <!-- Source label -->
+              <span class="shrink-0 font-mono text-xs text-text-muted">
+                {{ formatSource(selectedSong.source) }}
+              </span>
+
+              <!-- Track actions -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  @click="handleAddToPlaylist(selectedSong)"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                  title="Add to playlist"
+                  aria-label="Add to playlist"
+                >
+                  <ListPlus :size="16" :stroke-width="1.5" />
+                </button>
+
+                <button
+                  type="button"
+                  @click="handleManualRefresh"
+                  :disabled="isRefreshing"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                  title="Refresh lyrics"
+                  aria-label="Refresh lyrics"
+                >
+                  <RefreshCw :size="16" :stroke-width="1.5" :class="{ 'animate-spin': isRefreshing }" />
+                </button>
+
+                <button
+                  type="button"
+                  @click="showDetails = !showDetails"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                  aria-label="Toggle song details"
+                  :aria-expanded="showDetails"
+                >
+                  <ChevronDown
+                    :size="16"
+                    :stroke-width="1.5"
+                    class="transition-transform duration-150"
+                    :class="showDetails ? 'rotate-180' : ''"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  @click="clearSelection"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                  aria-label="Close song"
+                >
+                  <X :size="16" :stroke-width="1.5" />
+                </button>
+              </div>
+            </div>
+
+            <!-- Expandable details panel -->
+            <Transition name="panel">
+              <div v-if="showDetails" class="border-t border-border px-4 py-4 bg-bg-deepest/40">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
+                  <div>
+                    <span class="text-xs text-text-muted">Song</span>
+                    <p class="text-sm text-text-primary mt-1">{{ selectedSong.name || '—' }}</p>
                   </div>
-                  <div class="p-1">
-                    <button @click="showPlaylists = true; showAccountDropdown = false" class="w-full text-left px-3 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-lg transition-colors">
-                      View Playlists
-                    </button>
+                  <div>
+                    <span class="text-xs text-text-muted">Artist</span>
+                    <p class="text-sm text-text-primary mt-1">{{ selectedSong.artist || '—' }}</p>
                   </div>
-                  <div class="p-1 border-t border-border-subtle">
-                    <button @click="logout(); showAccountDropdown = false" class="w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
-                      Log Out
-                    </button>
+                  <div>
+                    <span class="text-xs text-text-muted">Album</span>
+                    <p class="text-sm text-text-primary mt-1">{{ selectedSong.album || '—' }}</p>
                   </div>
-                </template>
-                <template v-else>
-                  <div class="p-1">
-                    <button @click="showAuthModal = true; showAccountDropdown = false" class="w-full text-left px-3 py-2 text-sm text-text-secondary hover:text-text-primary hover:bg-bg-hover rounded-lg transition-colors">
-                      Log In / Sign Up
-                    </button>
+                  <div>
+                    <span class="text-xs text-text-muted">Lyricist</span>
+                    <p class="text-sm text-text-primary mt-1">{{ formatMeta(songMeta.lyricist) }}</p>
                   </div>
-                </template>
+                  <div>
+                    <span class="text-xs text-text-muted">Composer</span>
+                    <p class="text-sm text-text-primary mt-1">{{ formatMeta(songMeta.composer) }}</p>
+                  </div>
+                  <div>
+                    <span class="text-xs text-text-muted">Arranger</span>
+                    <p class="text-sm text-text-primary mt-1">{{ formatMeta(songMeta.arranger) }}</p>
+                  </div>
+                  <div>
+                    <span class="text-xs text-text-muted">Producer</span>
+                    <p class="text-sm text-text-primary mt-1">{{ formatMeta(songMeta.producer) }}</p>
+                  </div>
+                </div>
               </div>
             </Transition>
           </div>
-
-          <!-- Github button -->
-          <a
-            href="https://github.com/Edward358-AI/Clyricify"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="p-2 rounded-lg text-text-muted hover:text-text-primary
-                   hover:bg-bg-hover transition-all duration-200"
-            aria-label="GitHub Repository"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
-            </svg>
-          </a>
-
-          <!-- About button -->
-          <button
-            @click="showAbout = true"
-            class="p-2 rounded-lg text-text-muted hover:text-text-primary
-                   hover:bg-bg-hover transition-all duration-200"
-            aria-label="About Clyricify"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="16" x2="12" y2="12"/>
-              <line x1="12" y1="8" x2="12.01" y2="8"/>
-            </svg>
-          </button>
         </div>
-      </div>
-    </header>
 
-    <!-- Main content -->
-    <main class="max-w-3xl mx-auto px-6 py-10">
-      <!-- Search section -->
-      <div class="mb-6">
-        <SearchBar
-          :is-loading="isSearching"
-          @search="handleSearch"
-          @clear="handleClearSearch"
-        />
-
-        <SearchResults
-          v-if="searchResults.length > 0"
-          :results="searchResults"
-          @select="s => handleSelectSong(s, 'search')"
-          @addToPlaylist="handleAddToPlaylist"
-        />
-      </div>
-
-      <!-- Selected song info bar -->
-      <div v-if="selectedSong" class="animate-fade-in mb-6">
-        <div class="glass-surface rounded-xl overflow-hidden">
-          <!-- Main song row -->
-          <div class="px-5 py-4 flex items-center gap-4">
-            <!-- Album art -->
-            <div class="flex-shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-bg-surface shadow-lg">
-              <img
-                v-if="selectedSong.coverUrl"
-                :src="selectedSong.coverUrl + (selectedSong.source === 'netease' ? '?param=112y112' : '')"
-                :alt="selectedSong.album"
-                class="w-full h-full object-cover"
-              />
-              <div v-else class="w-full h-full flex items-center justify-center text-text-muted">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M9 18V5l12-2v13"/>
-                  <circle cx="6" cy="18" r="3"/>
-                  <circle cx="18" cy="16" r="3"/>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Song info -->
-            <div class="flex-1 min-w-0">
-              <p class="text-base font-semibold text-text-primary truncate">{{ selectedSong.name }}</p>
-              <p class="text-sm text-text-muted truncate">{{ selectedSong.artist }}</p>
-            </div>
-
-            <!-- Source badge -->
-            <span
-              class="flex-shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md"
-              :class="selectedSong.source === 'lrclib'
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : selectedSong.source === 'netease'
-                  ? 'bg-sky-500/10 text-sky-400'
-                  : selectedSong.source === 'kugou'
-                    ? 'bg-fuchsia-500/10 text-fuchsia-400'
-                    : 'bg-amber-500/10 text-amber-500'"
-            >
-              {{ selectedSong.source === 'lrclib' ? 'LRCLIB' : selectedSong.source === 'netease' ? 'NetEase' : selectedSong.source === 'kugou' ? 'KuGou' : 'LOCAL DB' }}
-            </span>
-
-            <!-- Add to Playlist button -->
-            <button
-              @click="handleAddToPlaylist(selectedSong)"
-              class="flex-shrink-0 p-2 rounded-lg text-text-muted hover:text-accent hover:bg-bg-surface transition-all duration-200"
-              title="Add to Playlist"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-            </button>
-
-            <!-- Refresh button -->
-            <button
-              @click="handleManualRefresh"
-              :disabled="isRefreshing"
-              class="flex-shrink-0 p-2 rounded-lg text-text-muted hover:text-accent hover:bg-bg-surface transition-all duration-200 disabled:opacity-50"
-              title="Refresh Lyrics"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="{'animate-spin': isRefreshing}">
-                <polyline points="23 4 23 10 17 10"/>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-              </svg>
-            </button>
-
-            <!-- Expand details button -->
-            <button
-              @click="showDetails = !showDetails"
-              class="flex-shrink-0 p-2 rounded-lg
-                     text-text-muted hover:text-text-primary
-                     hover:bg-bg-hover
-                     transition-all duration-200"
-              aria-label="Toggle song details"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                   class="transition-transform duration-200"
-                   :class="showDetails ? 'rotate-180' : ''">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </button>
-
-            <!-- Close button -->
-            <button
-              @click="clearSelection"
-              class="flex-shrink-0 p-2 rounded-lg
-                     text-text-muted hover:text-text-primary
-                     hover:bg-bg-hover
-                     transition-all duration-200"
-              aria-label="Clear selection"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
+        <!-- Error banner -->
+        <div v-if="error" class="animate-fade-in mb-6">
+          <div class="rounded-xl border border-negative/25 bg-negative/10 px-4 py-3 text-sm text-negative">
+            {{ error }}
           </div>
-
-          <!-- Expandable details panel -->
-          <Transition name="expand">
-            <div v-if="showDetails" class="border-t border-border-subtle px-5 py-4">
-              <div class="grid grid-cols-2 gap-x-6 gap-y-2.5">
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Song</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ selectedSong.name || '-' }}</p>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Artist</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ selectedSong.artist || '-' }}</p>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Album</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ selectedSong.album || '-' }}</p>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Lyricist</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ formatMeta(songMeta.lyricist) }}</p>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Composer</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ formatMeta(songMeta.composer) }}</p>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Arranger</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ formatMeta(songMeta.arranger) }}</p>
-                </div>
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-text-muted/60 font-medium">Producer</span>
-                  <p class="text-sm text-text-primary mt-0.5">{{ formatMeta(songMeta.producer) }}</p>
-                </div>
-              </div>
-            </div>
-          </Transition>
         </div>
-      </div>
 
-      <!-- Error message -->
-      <div v-if="error" class="animate-fade-in mb-6">
-        <div class="rounded-xl border border-red-500/20 bg-red-500/5 px-5 py-4 text-sm text-red-400">
-          {{ error }}
+        <!-- Lyrics area -->
+        <LyricsDisplay
+          :lyrics="displayLyrics"
+          :is-loading="isLoadingLyrics"
+          :show-empty="!selectedSong && searchResults.length === 0"
+          @tryQuery="handleTryQuery"
+        />
+      </main>
+
+      <!-- Footer -->
+      <footer class="w-full border-t border-border mt-auto">
+        <div class="max-w-3xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
+          <span>Sources: LRCLIB, NetEase, KuGou, Local</span>
+          <span>Translations via Google</span>
         </div>
-      </div>
-
-      <!-- Lyrics area -->
-      <LyricsDisplay
-        :lyrics="displayLyrics"
-        :is-loading="isLoadingLyrics"
-        :show-empty="!selectedSong && searchResults.length === 0"
-      />
-    </main>
-
-    <!-- Footer -->
-    <footer class="w-full border-t border-border-subtle mt-auto">
-      <div class="max-w-3xl mx-auto px-6 py-4 text-center">
-        <p class="text-xs text-text-muted/50">
-          Lyrics sourced from LRCLIB · NetEase · KuGou · LOCAL DB · Translations via Google
-        </p>
-      </div>
-    </footer>
+      </footer>
     </div>
 
     <PlaylistsSidebar
@@ -321,77 +304,46 @@
         class="fixed inset-0 z-50 flex items-center justify-center p-6"
         @click.self="showAbout = false"
       >
-        <!-- Backdrop -->
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
 
-        <!-- Modal content -->
-        <div class="relative glass-surface rounded-2xl max-w-md w-full p-8 shadow-2xl shadow-black/50 border border-border-subtle">
-          <!-- Close -->
+        <div class="relative bg-bg-surface border border-border rounded-2xl max-w-md w-full p-6">
           <button
+            type="button"
             @click="showAbout = false"
-            class="absolute top-4 right-4 p-1.5 rounded-lg text-text-muted hover:text-text-primary
-                   hover:bg-bg-hover transition-all duration-200 cursor-pointer"
+            class="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            aria-label="Close about dialog"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <X :size="16" :stroke-width="1.5" />
           </button>
 
-          <!-- Header -->
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center">
-              <span class="text-accent font-bold text-xl leading-none" style="font-family: var(--font-chinese);">词</span>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-[6px] bg-accent-seal flex items-center justify-center shrink-0">
+              <span class="text-text-primary font-medium text-base leading-none" style="font-family: var(--font-chinese);">词</span>
             </div>
             <div>
-              <h2 class="text-lg font-bold text-text-primary">Clyricify</h2>
-              <p class="text-xs text-text-muted">Chinese Lyrics with Pinyin & Translation</p>
+              <h2 class="text-base font-medium text-text-primary">Clyricify</h2>
+              <p class="text-xs text-text-muted mt-0.5">Chinese lyrics with Pinyin and English translation</p>
             </div>
           </div>
 
-          <!-- Description -->
-          <p class="text-sm text-text-secondary leading-relaxed mb-6">
-            Search for Chinese songs and view lyrics in a stacked format — Chinese characters, Pinyin romanization, and English translations — all in one clean view.
+          <p class="text-sm text-text-secondary leading-relaxed mb-5">
+            Search Chinese songs across multiple catalogs and read lyrics with tonal Pinyin and English translations stacked line by line.
           </p>
 
-          <!-- Features -->
-          <div class="space-y-3 mb-6">
-            <div class="flex items-start gap-3">
-              <span class="text-accent mt-0.5">✦</span>
-              <p class="text-sm text-text-secondary"><span class="text-text-primary font-medium">Multi-source search</span> — Results from LRCLIB, NetEase, KuGou, and LOCAL DB combined</p>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-accent mt-0.5">✦</span>
-              <p class="text-sm text-text-secondary"><span class="text-text-primary font-medium">Pinyin generation</span> — Accurate tonal romanization via pinyin-pro</p>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-accent mt-0.5">✦</span>
-              <p class="text-sm text-text-secondary"><span class="text-text-primary font-medium">English translation</span> — Powered by Google Translate</p>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-accent mt-0.5">✦</span>
-              <p class="text-sm text-text-secondary"><span class="text-text-primary font-medium">Character toggle</span> — Instant Simplified ↔ Traditional switching</p>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="text-accent mt-0.5">✦</span>
-              <p class="text-sm text-text-secondary"><span class="text-text-primary font-medium">Smart Extraction</span> — Copyright filtering & metadata parsing via Gemini AI</p>
-            </div>
-          </div>
-
-          <!-- Tech stack -->
-          <div class="flex flex-wrap gap-2 mb-6">
-            <span v-for="tech in ['Nuxt 4', 'Vue 3', 'Tailwind v4', 'pinyin-pro', 'opencc-js', 'Gemini AI']" :key="tech"
-              class="text-[10px] font-medium uppercase tracking-wider px-2 py-1 rounded-md bg-bg-surface text-text-muted border border-border-subtle">
-              {{ tech }}
-            </span>
-          </div>
-
-          <!-- Divider -->
-          <div class="border-t border-border-subtle pt-4">
-            <p class="text-xs text-text-muted/50 text-center">
-              Built with ♡ · No API keys required
-            </p>
-          </div>
+          <ul class="border-t border-border divide-y divide-border text-sm text-text-secondary">
+            <li class="py-3">
+              <span class="text-text-primary font-medium">Multi-source search</span> — combines LRCLIB, NetEase, KuGou, and local songs
+            </li>
+            <li class="py-3">
+              <span class="text-text-primary font-medium">Tonal Pinyin</span> — generated line by line with tone markers
+            </li>
+            <li class="py-3">
+              <span class="text-text-primary font-medium">English translation</span> — stacked beneath each Chinese line
+            </li>
+            <li class="pt-3">
+              <span class="text-text-primary font-medium">Simplified and Traditional</span> — switches scripts on the fly
+            </li>
+          </ul>
         </div>
       </div>
     </Transition>
@@ -401,6 +353,18 @@
 <script setup lang="ts">
 import * as OpenCC from 'opencc-js'
 import { onMounted } from 'vue'
+import {
+  ChevronDown,
+  Github,
+  Info,
+  ListMusic,
+  ListPlus,
+  LogOut,
+  Music,
+  RefreshCw,
+  User,
+  X,
+} from 'lucide-vue-next'
 
 // ── Types ──
 interface Song {
@@ -431,6 +395,7 @@ interface LyricsResponse {
 }
 
 // ── State ──
+const searchBarRef = ref<{ setQuery: (q: string) => void } | null>(null)
 const searchResults = ref<Song[]>([])
 const selectedSong = ref<Song | null>(null)
 const lyrics = ref<LyricLine[]>([])
@@ -460,7 +425,6 @@ onMounted(async () => {
   } catch (e) {
     // Not logged in
   }
-
 })
 
 function handleLoginSuccess(user: any) {
@@ -482,13 +446,13 @@ function handleAddToPlaylist(song: Song) {
   showPlaylistSelector.value = true
 }
 
-function handleSongAddedToPlaylist(playlistId: string, song: any) {
+function handleSongAddedToPlaylist(playlistId: string) {
   if (playlistsSidebarRef.value) {
     playlistsSidebarRef.value.refreshPlaylistIfActive(playlistId)
   }
 }
 
-// Below this width an open 320px sidebar leaves too little room for the 768px lyrics column
+// Below this width an open sidebar leaves too little room for the reading column
 const SIDEBAR_AUTO_CLOSE_BELOW_PX = 1420
 
 async function handlePlayFromPlaylist(song: any) {
@@ -499,8 +463,17 @@ async function handlePlayFromPlaylist(song: any) {
 }
 
 function formatMeta(val: string | undefined | null) {
-  if (!val || val.toLowerCase() === 'null') return '-'
+  if (!val || val.toLowerCase() === 'null') return '—'
   return val
+}
+
+function formatSource(source: Song['source']): string {
+  switch (source) {
+    case 'lrclib': return 'LRCLIB'
+    case 'netease': return 'NetEase'
+    case 'kugou': return 'KuGou'
+    case 'local': return 'Local'
+  }
 }
 
 // ── OpenCC converters ──
@@ -515,7 +488,6 @@ const s2tConverter = OpenCC.ConverterFactory(
   OpenCC.Locale.to.tw
 )
 
-// Normalize a line to Simplified Chinese (handles both S and T input)
 function toSimplified(text: string): string {
   return t2sConverter(text)
 }
@@ -523,7 +495,6 @@ function toSimplified(text: string): string {
 // ── Computed: normalize Chinese lines, skip plain text lines ──
 const displayLyrics = computed<LyricLine[]>(() => {
   return lyrics.value.map((line) => {
-    // Don't convert plain text (English) lines
     if (line.isPlainText) return line
 
     const simplified = toSimplified(line.chinese)
@@ -534,7 +505,15 @@ const displayLyrics = computed<LyricLine[]>(() => {
   })
 })
 
-// ── Search handler — fires both sources in parallel on the server ──
+function handleTryQuery(query: string) {
+  if (searchBarRef.value) {
+    searchBarRef.value.setQuery(query)
+  } else {
+    handleSearch(query)
+  }
+}
+
+// ── Search handler ──
 async function handleSearch(query: string) {
   error.value = ''
   isSearching.value = true
@@ -545,7 +524,7 @@ async function handleSearch(query: string) {
     })
     searchResults.value = data.results
   } catch (e: any) {
-    error.value = e.data?.statusMessage || 'Search failed. Please try again.'
+    error.value = e.data?.statusMessage || 'Search failed, please try again'
     searchResults.value = []
   } finally {
     isSearching.value = false
@@ -558,9 +537,7 @@ function handleClearSearch() {
   error.value = ''
 }
 
-// ── Background refresh watcher (replaces the old SSE /api/stream) ──
-// When the server queues a background refresh for the displayed song, briefly
-// poll its version and hot-swap the lyrics from cache once it changes.
+// ── Background refresh watcher ──
 let refreshWatchTimer: ReturnType<typeof setTimeout> | null = null
 
 function stopRefreshWatch() {
@@ -576,7 +553,6 @@ function watchForBackgroundRefresh(song: Song, servedVersion: number) {
 
   const check = async () => {
     refreshWatchTimer = null
-    // Stop if the user has moved on to another song
     if (!selectedSong.value || selectedSong.value.id !== song.id) return
 
     try {
@@ -596,10 +572,9 @@ function watchForBackgroundRefresh(song: Song, servedVersion: number) {
         return
       }
     } catch {
-      // Transient failure — just try again on the next tick
+      // Transient failure — retry on the next tick
     }
 
-    // Background refreshes land within seconds; give up after ~2 minutes
     if (++attempts < 8) {
       refreshWatchTimer = setTimeout(check, 15000)
     }
@@ -608,7 +583,7 @@ function watchForBackgroundRefresh(song: Song, servedVersion: number) {
   refreshWatchTimer = setTimeout(check, 15000)
 }
 
-// ── Song selection — source is derived from the prefixed ID ──
+// ── Song selection ──
 async function handleSelectSong(song: Song, context: 'search' | 'playlist' = 'search') {
   stopRefreshWatch()
   error.value = ''
@@ -623,7 +598,7 @@ async function handleSelectSong(song: Song, context: 'search' | 'playlist' = 'se
         id: song.id,
         name: song.name,
         artist: song.artist,
-        context
+        context,
       },
     })
 
@@ -635,10 +610,10 @@ async function handleSelectSong(song: Song, context: 'search' | 'playlist' = 'se
         watchForBackgroundRefresh(song, data.lastUpdated || 0)
       }
     } else {
-      error.value = data.error || 'No lyrics found for this song.'
+      error.value = data.error || 'No lyrics found for this song'
     }
   } catch (e: any) {
-    error.value = e.data?.statusMessage || 'Failed to load lyrics. Please try again.'
+    error.value = e.data?.statusMessage || 'Failed to load lyrics'
   } finally {
     isLoadingLyrics.value = false
   }
@@ -657,19 +632,19 @@ function clearSelection() {
 }
 
 async function handleManualRefresh() {
-  if (!selectedSong.value || isRefreshing.value) return;
-  
-  const now = Date.now();
-  const lastRefresh = refreshCooldowns.value[selectedSong.value.id] || 0;
+  if (!selectedSong.value || isRefreshing.value) return
+
+  const now = Date.now()
+  const lastRefresh = refreshCooldowns.value[selectedSong.value.id] || 0
   // 60 second cooldown per song
   if (now - lastRefresh < 60000) {
-    error.value = "Please wait a moment before refreshing this song again.";
-    return;
+    error.value = 'Wait a minute before refreshing this song again'
+    return
   }
-  
-  isRefreshing.value = true;
-  error.value = '';
-  stopRefreshWatch();
+
+  isRefreshing.value = true
+  error.value = ''
+  stopRefreshWatch()
 
   try {
     const data = await $fetch<LyricsResponse>('/api/lyrics', {
@@ -677,7 +652,7 @@ async function handleManualRefresh() {
         id: selectedSong.value.id,
         name: selectedSong.value.name,
         artist: selectedSong.value.artist,
-        forceRefresh: 'true'
+        forceRefresh: 'true',
       },
     })
 
@@ -685,14 +660,14 @@ async function handleManualRefresh() {
       lyrics.value = data.lyrics
       songMeta.value = data.meta || {}
       hasChinese.value = data.hasChinese !== false
-      refreshCooldowns.value[selectedSong.value.id] = Date.now();
+      refreshCooldowns.value[selectedSong.value.id] = Date.now()
     } else {
-      error.value = data.error || 'Failed to refresh lyrics.'
+      error.value = data.error || 'Failed to refresh lyrics'
     }
   } catch (e: any) {
-    error.value = e.data?.statusMessage || 'Failed to refresh lyrics.'
+    error.value = e.data?.statusMessage || 'Failed to refresh lyrics'
   } finally {
-    isRefreshing.value = false;
+    isRefreshing.value = false
   }
 }
 </script>
