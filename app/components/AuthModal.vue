@@ -24,7 +24,7 @@
               id="auth-username"
               v-model="username"
               type="text"
-              class="w-full h-10 bg-bg-raised border border-border rounded-lg px-3 text-sm text-text-primary focus:outline-none focus:border-accent/70 transition-colors duration-150"
+              class="w-full h-10 bg-bg-raised border border-border rounded-lg px-3 text-base sm:text-sm text-text-primary focus:outline-none focus:border-accent/70 transition-colors duration-150"
               required
               minlength="3"
             />
@@ -35,7 +35,7 @@
               id="auth-password"
               v-model="password"
               type="password"
-              class="w-full h-10 bg-bg-raised border border-border rounded-lg px-3 text-sm text-text-primary focus:outline-none focus:border-accent/70 transition-colors duration-150"
+              class="w-full h-10 bg-bg-raised border border-border rounded-lg px-3 text-base sm:text-sm text-text-primary focus:outline-none focus:border-accent/70 transition-colors duration-150"
               required
               minlength="6"
             />

@@ -68,6 +68,15 @@ button:disabled {
   cursor: default;
 }
 
+/* Prevent iOS/mobile auto-zoom when focusing inputs smaller than 16px */
+@media (hover: none) and (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 /* ── Scrollbar styling ── */
 ::-webkit-scrollbar {
   width: 6px;

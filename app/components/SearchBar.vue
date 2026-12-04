@@ -23,7 +23,7 @@
         class="w-full h-12 pl-11 pr-12 rounded-[10px]
                bg-bg-surface border border-border
                text-text-primary placeholder:text-text-muted
-               text-[15px] font-normal
+               text-base sm:text-[15px] font-normal
                transition-colors duration-150
                hover:border-border-strong
                focus:outline-none focus:border-accent/70 focus-visible:ring-2 focus-visible:ring-accent/25"

@@ -45,7 +45,7 @@
             v-model="newPlaylistName"
             type="text"
             placeholder="New playlist"
-            class="h-9 flex-1 min-w-0 bg-bg-surface border border-border rounded-lg px-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/70 transition-colors duration-150"
+            class="h-9 flex-1 min-w-0 bg-bg-surface border border-border rounded-lg px-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/70 transition-colors duration-150"
             required
           />
           <button
@@ -106,7 +106,7 @@
               type="text"
               placeholder="Filter playlist"
               autocomplete="off"
-              class="w-full h-9 bg-bg-surface border border-border rounded-lg pl-9 pr-8 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/70 transition-colors duration-150"
+              class="w-full h-9 bg-bg-surface border border-border rounded-lg pl-9 pr-8 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent/70 transition-colors duration-150"
             />
             <button
               v-if="songQuery"
