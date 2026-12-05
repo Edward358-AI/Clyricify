@@ -146,9 +146,11 @@
               <!-- Album art -->
               <div class="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-bg-raised border border-border flex items-center justify-center">
                 <img
-                  v-if="selectedSong.coverUrl"
-                  :src="selectedSong.coverUrl + (selectedSong.source === 'netease' ? '?param=112y112' : '')"
-                  :alt="selectedSong.album || selectedSong.name"
+                  v-if="selectedSong.coverUrl && !coverFailed"
+                  :src="formatCoverUrl(selectedSong.coverUrl, selectedSong.source, 112)"
+                  alt=""
+                  referrerpolicy="no-referrer"
+                  @error="coverFailed = true"
                   class="w-full h-full object-cover"
                 />
                 <Music v-else :size="18" :stroke-width="1.5" class="text-text-muted" />
@@ -398,6 +400,7 @@ interface LyricsResponse {
 const searchBarRef = ref<{ setQuery: (q: string) => void } | null>(null)
 const searchResults = ref<Song[]>([])
 const selectedSong = ref<Song | null>(null)
+const coverFailed = ref(false)
 const lyrics = ref<LyricLine[]>([])
 const isSearching = ref(false)
 const isLoadingLyrics = ref(false)
@@ -587,6 +590,7 @@ function watchForBackgroundRefresh(song: Song, servedVersion: number) {
 async function handleSelectSong(song: Song, context: 'search' | 'playlist' = 'search') {
   stopRefreshWatch()
   error.value = ''
+  coverFailed.value = false
   selectedSong.value = song
   searchResults.value = []
   isLoadingLyrics.value = true
@@ -623,6 +627,7 @@ async function handleSelectSong(song: Song, context: 'search' | 'playlist' = 'se
 function clearSelection() {
   stopRefreshWatch()
   selectedSong.value = null
+  coverFailed.value = false
   lyrics.value = []
   error.value = ''
   isTraditional.value = false

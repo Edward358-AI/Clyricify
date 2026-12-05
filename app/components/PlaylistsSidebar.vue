@@ -137,9 +137,11 @@
               >
                 <div class="w-10 h-10 rounded-md overflow-hidden bg-bg-surface border border-border flex items-center justify-center shrink-0">
                   <img
-                    v-if="song.coverUrl"
-                    :src="song.coverUrl + (song.source === 'netease' ? '?param=48y48' : '')"
-                    :alt="song.album || song.name"
+                    v-if="song.coverUrl && !failedCovers[song.id]"
+                    :src="formatCoverUrl(song.coverUrl, song.source, 48)"
+                    alt=""
+                    referrerpolicy="no-referrer"
+                    @error="failedCovers[song.id] = true"
                     class="w-full h-full object-cover"
                   />
                   <Music v-else :size="16" :stroke-width="1.5" class="text-text-muted" />
@@ -182,6 +184,7 @@ const selectedPlaylist = ref<any>(null)
 const songs = ref<any[]>([])
 const isLoadingSongs = ref(false)
 const songQuery = ref('')
+const failedCovers = ref<Record<string, boolean>>({})
 
 const filteredSongs = computed(() => {
   const q = songQuery.value.trim().toLowerCase()
@@ -239,6 +242,7 @@ async function selectPlaylist(pl: any) {
   selectedPlaylist.value = pl
   isLoadingSongs.value = true
   songs.value = []
+  failedCovers.value = {}
   try {
     const data = await $fetch<{ songs: any[] }>(`/api/playlists/${pl.id}/songs`)
     songs.value = data.songs

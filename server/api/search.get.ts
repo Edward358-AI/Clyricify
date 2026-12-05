@@ -62,7 +62,7 @@ async function searchNetease(query: string): Promise<SongResult[]> {
     name: song.name,
     artist: song.ar?.map((a: any) => a.name).join(', ') || 'Unknown Artist',
     album: song.al?.name || 'Unknown Album',
-    coverUrl: song.al?.picUrl || '',
+    coverUrl: (song.al?.picUrl || '').replace(/^http:\/\//i, 'https://'),
     duration: song.dt || 0,
     source: 'netease' as const,
   }))

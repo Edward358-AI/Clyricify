@@ -20,11 +20,13 @@
           <!-- Album art -->
           <div class="shrink-0 w-10 h-10 rounded-lg overflow-hidden bg-bg-raised border border-border flex items-center justify-center">
             <img
-              v-if="song.coverUrl"
-              :src="song.coverUrl + (song.source === 'netease' ? '?param=96y96' : '')"
-              :alt="song.album || song.name"
-              class="w-full h-full object-cover"
+              v-if="song.coverUrl && !failedCovers[song.id]"
+              :src="formatCoverUrl(song.coverUrl, song.source, 96)"
+              alt=""
+              referrerpolicy="no-referrer"
               loading="lazy"
+              @error="failedCovers[song.id] = true"
+              class="w-full h-full object-cover"
             />
             <Music v-else :size="16" :stroke-width="1.5" class="text-text-muted" />
           </div>
@@ -86,7 +88,7 @@ interface Song {
   source: 'lrclib' | 'netease' | 'kugou' | 'local'
 }
 
-defineProps<{
+const props = defineProps<{
   results: Song[]
 }>()
 
@@ -94,6 +96,12 @@ defineEmits<{
   select: [song: Song]
   addToPlaylist: [song: Song]
 }>()
+
+const failedCovers = ref<Record<string, boolean>>({})
+
+watch(() => props.results, () => {
+  failedCovers.value = {}
+})
 
 function formatSource(source: Song['source']): string {
   switch (source) {
