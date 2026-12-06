@@ -28,10 +28,20 @@
             <button
               type="button"
               @click="addToPlaylist(pl)"
-              :disabled="isAdding"
-              class="w-full text-left h-10 px-3 bg-bg-raised hover:bg-bg-hover border border-border rounded-lg transition-colors duration-150 text-sm font-medium text-text-primary disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              :disabled="isAdding || pl.hasSong"
+              class="w-full text-left h-10 px-3 border border-border rounded-lg transition-colors duration-150 text-sm font-medium flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+              :class="pl.hasSong
+                ? 'bg-bg-surface text-text-muted cursor-default'
+                : 'bg-bg-raised hover:bg-bg-hover text-text-primary disabled:opacity-50'"
             >
-              {{ pl.name }}
+              <span class="truncate">{{ pl.name }}</span>
+              <Check
+                v-if="pl.hasSong"
+                :size="16"
+                :stroke-width="1.5"
+                class="text-positive shrink-0"
+                aria-label="Already in playlist"
+              />
             </button>
           </li>
         </ul>
@@ -50,7 +60,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { X } from 'lucide-vue-next'
+import { Check, X } from 'lucide-vue-next'
 
 const props = defineProps<{ isOpen: boolean; song: any }>()
 const emit = defineEmits<{ close: []; added: [playlistId: string, song: any] }>()
@@ -72,7 +82,9 @@ watch(() => props.isOpen, (open) => {
 async function fetchPlaylists() {
   isLoading.value = true
   try {
-    const data = await $fetch<{ playlists: any[] }>('/api/playlists')
+    const data = await $fetch<{ playlists: any[] }>('/api/playlists', {
+      params: props.song?.id ? { songId: props.song.id } : undefined,
+    })
     playlists.value = data.playlists
   } catch (e) {
     console.error(e)
@@ -82,6 +94,7 @@ async function fetchPlaylists() {
 }
 
 async function addToPlaylist(pl: any) {
+  if (pl.hasSong || isAdding.value) return
   isAdding.value = true
   message.value = ''
   try {
@@ -89,12 +102,14 @@ async function addToPlaylist(pl: any) {
       method: 'POST',
       body: { song: props.song },
     })
+    pl.hasSong = true
     message.value = 'Added to playlist'
     messageType.value = 'positive'
     emit('added', pl.id, props.song)
     setTimeout(() => { emit('close') }, 900)
   } catch (e: any) {
     if (e.data?.statusCode === 409 || e.response?.status === 409) {
+      pl.hasSong = true
       message.value = 'Already in playlist'
       messageType.value = 'neutral'
       setTimeout(() => { emit('close') }, 900)

@@ -26,7 +26,7 @@
           @click="toggleActiveLine(index)"
           @keydown.enter.prevent="toggleActiveLine(index)"
           @keydown.space.prevent="toggleActiveLine(index)"
-          class="group relative flex items-start gap-4 px-4 py-3 rounded-lg
+          class="group relative flex items-start gap-3 sm:gap-4 px-3 sm:px-4 py-3 rounded-lg
                  transition-colors duration-150 cursor-pointer
                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60
                  before:content-[''] before:absolute before:left-0 before:top-3 before:bottom-3 before:w-[2px] before:rounded-full
@@ -72,7 +72,7 @@
 
     <!-- Empty state: annotated liner-note specimen -->
     <div v-else-if="!isLoading && showEmpty" class="mt-4 animate-fade-in">
-      <div class="bg-bg-surface border border-border rounded-xl p-6">
+      <div class="bg-bg-surface border border-border rounded-xl p-4 sm:p-6">
         <!-- Specimen header -->
         <div class="flex items-center justify-between pb-4 mb-4 border-b border-border">
           <div class="min-w-0 truncate">

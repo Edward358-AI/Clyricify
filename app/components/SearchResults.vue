@@ -10,7 +10,7 @@
           @click="$emit('select', song)"
           @keydown.enter.self="$emit('select', song)"
           @keydown.space.self.prevent="$emit('select', song)"
-          class="w-full flex items-center gap-3 px-4 py-3
+          class="w-full flex items-center gap-3 px-3 sm:px-4 py-3
                  hover:bg-bg-raised
                  transition-colors duration-150
                  border-b border-border last:border-b-0
@@ -39,15 +39,19 @@
             <p class="text-[13px] text-text-secondary truncate mt-0.5">
               {{ song.artist }}<span v-if="song.album" class="text-text-muted"> · {{ song.album }}</span>
             </p>
+            <p class="flex sm:hidden items-center gap-1.5 font-mono text-[11px] text-text-muted mt-1">
+              <span>{{ formatSource(song.source) }}</span>
+              <span v-if="song.duration">· {{ formatDuration(song.duration) }}</span>
+            </p>
           </div>
 
-          <!-- Source label -->
-          <span class="shrink-0 font-mono text-xs text-text-muted">
+          <!-- Source label (desktop) -->
+          <span class="hidden sm:inline shrink-0 font-mono text-xs text-text-muted">
             {{ formatSource(song.source) }}
           </span>
 
-          <!-- Duration -->
-          <span class="shrink-0 font-mono text-xs text-text-muted tabular-nums w-11 text-right">
+          <!-- Duration (desktop) -->
+          <span class="hidden sm:inline shrink-0 font-mono text-xs text-text-muted tabular-nums w-11 text-right">
             {{ formatDuration(song.duration || 0) }}
           </span>
 
@@ -65,8 +69,8 @@
             <ListPlus :size="16" :stroke-width="1.5" />
           </button>
 
-          <!-- Chevron -->
-          <div class="shrink-0 text-text-muted/60">
+          <!-- Chevron (desktop) -->
+          <div class="hidden sm:block shrink-0 text-text-muted/60">
             <ChevronRight :size="16" :stroke-width="1.5" />
           </div>
         </div>

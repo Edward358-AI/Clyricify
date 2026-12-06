@@ -4,7 +4,7 @@
     <div class="flex-1 min-w-0 flex flex-col min-h-dvh">
       <!-- Header -->
       <header class="w-full border-b border-border">
-        <div class="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <!-- Brand mark -->
           <button
             type="button"
@@ -120,7 +120,7 @@
       </header>
 
       <!-- Main content -->
-      <main class="flex-1 w-full max-w-3xl mx-auto px-6 py-8">
+      <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <!-- Search section -->
         <div class="mb-6">
           <SearchBar
@@ -142,77 +142,81 @@
         <div v-if="selectedSong" class="animate-fade-in mb-6">
           <div class="bg-bg-surface border border-border rounded-xl overflow-hidden">
             <!-- Main song row -->
-            <div class="px-4 py-4 flex items-center gap-4">
-              <!-- Album art -->
-              <div class="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-bg-raised border border-border flex items-center justify-center">
-                <img
-                  v-if="selectedSong.coverUrl && !coverFailed"
-                  :src="formatCoverUrl(selectedSong.coverUrl, selectedSong.source, 112)"
-                  alt=""
-                  referrerpolicy="no-referrer"
-                  @error="coverFailed = true"
-                  class="w-full h-full object-cover"
-                />
-                <Music v-else :size="18" :stroke-width="1.5" class="text-text-muted" />
-              </div>
-
-              <!-- Song info -->
-              <div class="flex-1 min-w-0">
-                <p class="text-base font-medium text-text-primary truncate">{{ selectedSong.name }}</p>
-                <p class="text-sm text-text-secondary truncate mt-0.5">{{ selectedSong.artist }}</p>
-              </div>
-
-              <!-- Source label -->
-              <span class="shrink-0 font-mono text-xs text-text-muted">
-                {{ formatSource(selectedSong.source) }}
-              </span>
-
-              <!-- Track actions -->
-              <div class="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  @click="handleAddToPlaylist(selectedSong)"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                  title="Add to playlist"
-                  aria-label="Add to playlist"
-                >
-                  <ListPlus :size="16" :stroke-width="1.5" />
-                </button>
-
-                <button
-                  type="button"
-                  @click="handleManualRefresh"
-                  :disabled="isRefreshing"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                  title="Refresh lyrics"
-                  aria-label="Refresh lyrics"
-                >
-                  <RefreshCw :size="16" :stroke-width="1.5" :class="{ 'animate-spin': isRefreshing }" />
-                </button>
-
-                <button
-                  type="button"
-                  @click="showDetails = !showDetails"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                  aria-label="Toggle song details"
-                  :aria-expanded="showDetails"
-                >
-                  <ChevronDown
-                    :size="16"
-                    :stroke-width="1.5"
-                    class="transition-transform duration-150"
-                    :class="showDetails ? 'rotate-180' : ''"
+            <div class="px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                <!-- Album art -->
+                <div class="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden bg-bg-raised border border-border flex items-center justify-center">
+                  <img
+                    v-if="selectedSong.coverUrl && !coverFailed"
+                    :src="formatCoverUrl(selectedSong.coverUrl, selectedSong.source, 112)"
+                    alt=""
+                    referrerpolicy="no-referrer"
+                    @error="coverFailed = true"
+                    class="w-full h-full object-cover"
                   />
-                </button>
+                  <Music v-else :size="18" :stroke-width="1.5" class="text-text-muted" />
+                </div>
 
-                <button
-                  type="button"
-                  @click="clearSelection"
-                  class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                  aria-label="Close song"
-                >
-                  <X :size="16" :stroke-width="1.5" />
-                </button>
+                <!-- Song info -->
+                <div class="flex-1 min-w-0">
+                  <p class="text-base font-medium text-text-primary truncate">{{ selectedSong.name }}</p>
+                  <p class="text-sm text-text-secondary truncate mt-0.5">{{ selectedSong.artist }}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 pt-3 border-t border-border sm:pt-0 sm:border-t-0 shrink-0">
+                <!-- Source label -->
+                <span class="shrink-0 font-mono text-xs text-text-muted">
+                  {{ formatSource(selectedSong.source) }}
+                </span>
+
+                <!-- Track actions -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    @click="handleAddToPlaylist(selectedSong)"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    title="Add to playlist"
+                    aria-label="Add to playlist"
+                  >
+                    <ListPlus :size="16" :stroke-width="1.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="handleManualRefresh"
+                    :disabled="isRefreshing"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    title="Refresh lyrics"
+                    aria-label="Refresh lyrics"
+                  >
+                    <RefreshCw :size="16" :stroke-width="1.5" :class="{ 'animate-spin': isRefreshing }" />
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="showDetails = !showDetails"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    aria-label="Toggle song details"
+                    :aria-expanded="showDetails"
+                  >
+                    <ChevronDown
+                      :size="16"
+                      :stroke-width="1.5"
+                      class="transition-transform duration-150"
+                      :class="showDetails ? 'rotate-180' : ''"
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="clearSelection"
+                    class="w-8 h-8 rounded-lg flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-bg-raised transition-colors duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    aria-label="Close song"
+                  >
+                    <X :size="16" :stroke-width="1.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -272,7 +276,7 @@
 
       <!-- Footer -->
       <footer class="w-full border-t border-border mt-auto">
-        <div class="max-w-3xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
           <span>Sources: LRCLIB, NetEase, KuGou, Local</span>
           <span>Translations via Google</span>
         </div>
