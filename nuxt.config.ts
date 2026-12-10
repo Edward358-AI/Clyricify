@@ -29,6 +29,7 @@ export default defineNuxtConfig({
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: 'Search Chinese songs and view lyrics with Pinyin romanization and English translations. Toggle between Simplified and Traditional characters instantly.' },
+        { name: 'google-site-verification', content: 'dxPLFS1SJ3G3YyyIc5jD7Wn5Cu53dTKm4LCNB5qIiec' },
         { name: 'theme-color', content: '#141415' },
       ],
       link: [
