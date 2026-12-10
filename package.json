@@ -2,6 +2,9 @@
   "name": "Clyricify",
   "type": "module",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "build": "nuxt typecheck && nuxt build",
     "typecheck": "nuxt typecheck",

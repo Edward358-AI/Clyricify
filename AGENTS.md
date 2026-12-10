@@ -11,6 +11,7 @@ Nuxt 4 web app: search Chinese songs across several sources, then show lyrics st
 
 ## Stack
 
+- Node 26 (pinned with `engines.node` in package.json; Vercel follows it)
 - Nuxt 4 / Vue 3 / Tailwind CSS 4 (theme tokens in `app/assets/css/main.css` `@theme`; use them, don't hardcode colors)
 - Nitro (H3) server routes in `server/api/`
 - Drizzle ORM: **better-sqlite3 locally**, **Turso (libSQL) in production** — chosen in `server/database/index.ts` by whether `TURSO_DATABASE_URL` is set
@@ -24,6 +25,7 @@ npm run dev          # local dev server (uses local SQLite)
 npm run dev:host     # same, exposed on LAN
 npm run typecheck    # nuxt typecheck
 npm run build        # typecheck + build (what Vercel runs)
+npm rebuild better-sqlite3   # after changing Node versions (native module)
 ```
 
 There is no test suite. Verify changes with `npm run typecheck` and by running the app. `test-fallback.mjs` is a manual script for the Gemini fallback cascade.
